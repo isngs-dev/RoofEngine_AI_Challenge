@@ -2,10 +2,9 @@
 
 import { AnimatePresence, m } from "framer-motion";
 import { Menu, X } from "lucide-react";
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { FORM_HREF } from "@/lib/site";
-import { Logo } from "./logo";
+import { LogoTile } from "./logo";
 
 const links = [
   { href: "#the-challenge", label: "The Challenge" },
@@ -35,18 +34,14 @@ export function Header() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-white">
-      <div className="wrap flex h-[4.5rem] items-center justify-between gap-3">
-        <div className="flex items-center gap-4">
-          <a href="#top" aria-label="Roof Engine AI, back to top" className="py-2 text-navy max-[22rem]:[&_svg+svg]:hidden">
-            <Logo />
-          </a>
-          {/* Phones have no room beside the button and menu; the logo is in the footer there. */}
-          <Image src="/isn-logo.webp" alt="iSN" width={246} height={95} unoptimized className="hidden h-7 w-auto border-l border-line pl-4 sm:block" />
-        </div>
+    <header className="sticky top-0 z-50 bg-navy">
+      <div className="wrap flex h-[4.5rem] lg:h-[5.5rem] items-center justify-between gap-3">
+        <a href="#top" aria-label="iSN and Roof Engine, back to top" className="flex">
+          <LogoTile />
+        </a>
         <nav aria-label="Main" className="hidden items-center gap-9 lg:flex">
           {links.map((l) => (
-            <a key={l.href} href={l.href} className="group relative py-2 text-[0.95rem] font-medium text-ink">
+            <a key={l.href} href={l.href} className="group relative py-2 text-[0.95rem] font-medium text-white">
               {l.label}
               <span className="absolute inset-x-0 bottom-1 h-0.5 origin-left scale-x-0 bg-orange transition-transform duration-300 ease-out group-hover:scale-x-100" />
             </a>
@@ -59,7 +54,7 @@ export function Header() {
           <button
             ref={toggle}
             type="button"
-            className="grid size-11 place-items-center text-navy lg:hidden"
+            className="grid size-11 place-items-center text-white lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? "Close menu" : "Open menu"}

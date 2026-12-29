@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 /** The Roof Engine mark, redrawn as vectors from the supplied PNG logo. */
 export const MARK = {
   viewBox: "472 99 591 401",
@@ -23,12 +25,18 @@ export function Mark({ className }: { className?: string }) {
   );
 }
 
-export function Logo({ className = "" }: { className?: string }) {
+/** iSN and Roof Engine side by side on a white tile, both in their original brand colors. */
+export function LogoTile() {
   return (
-    <span className={`inline-flex items-center gap-3 ${className}`}>
-      <Mark className="h-9 w-auto" />
-      <svg viewBox="320 516 900 267" className="h-[1.65rem] w-auto" fill="currentColor" fillRule="evenodd" aria-hidden="true">
-        <path d={`${ROOF_WORD}${ENGINE_WORD}`} />
+    <span className="inline-flex h-14 items-center gap-2.5 rounded-xl bg-white px-2.5 min-[23rem]:gap-3.5 min-[23rem]:px-3.5 lg:h-[4.25rem] lg:gap-5 lg:px-5">
+      <Image src="/isn-logo.webp" alt="iSN" width={246} height={95} unoptimized className="h-[1.15rem] w-auto min-[23rem]:h-[1.4rem] lg:h-8" />
+      <span aria-hidden="true" className="h-8 w-px bg-[#c9cdd4] lg:h-10" />
+      <svg viewBox="320 99 900 684" role="img" aria-label="Roof Engine" className="h-9 w-auto min-[23rem]:h-10 lg:h-[3.25rem]">
+        <path d={`${MARK.roof}${MARK.window}${MARK.gear}`} fill="#002259" />
+        <path d={MARK.arc} fill="none" stroke="#fe7226" strokeWidth="30" />
+        <path d={MARK.arrow} fill="#fe7226" />
+        <path d={ROOF_WORD} fill="#002259" fillRule="evenodd" />
+        <path d={ENGINE_WORD} fill="#1375f6" fillRule="evenodd" />
       </svg>
     </span>
   );

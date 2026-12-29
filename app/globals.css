@@ -21,7 +21,8 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 4.5rem;
+    scroll-padding-top: 4.5rem; /* header height */
+    @media (width >= 64rem) { scroll-padding-top: 5.5rem; }
     -webkit-text-size-adjust: 100%;
   }
   body {

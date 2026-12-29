@@ -1,7 +1,6 @@
-import Image from "next/image";
 import { FORM_HREF } from "@/lib/site";
 import { GableWave } from "./gable-wave";
-import { Logo } from "./logo";
+import { LogoTile } from "./logo";
 import { Reveal } from "./motion";
 
 export function Closing() {
@@ -21,12 +20,9 @@ export function Closing() {
 
 export function Footer() {
   return (
-    <footer className="bg-navy pt-10 pb-12 text-white">
-      <div className="wrap flex flex-col gap-7 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex items-center gap-5">
-          <Logo />
-          <Image src="/isn-logo-white.webp" alt="iSN" width={246} height={95} unoptimized className="h-7 w-auto border-l border-white/25 pl-5" />
-        </div>
+    <footer className="relative -mt-px bg-navy pt-10 pb-12 text-white">
+      <div className="wrap flex flex-col gap-7 items-start lg:flex-row lg:items-center lg:justify-between">
+        <LogoTile />
         <p className="max-w-xl font-display font-semibold lg:text-right">Roof Engine AI – Helping Roofing Businesses Turn More Inquiries Into Opportunities.</p>
       </div>
     </footer>
