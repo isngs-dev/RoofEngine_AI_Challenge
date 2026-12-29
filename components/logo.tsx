@@ -41,3 +41,19 @@ export function LogoTile() {
     </span>
   );
 }
+
+/** Both logos in white with their orange accents and no background, for navy areas. */
+export function LogosWhite() {
+  return (
+    <span className="inline-flex items-center gap-5 text-white">
+      <Image src="/isn-logo-white.webp" alt="iSN" width={246} height={95} unoptimized className="h-7 w-auto" />
+      <span aria-hidden="true" className="h-8 w-px bg-white/25" />
+      <span role="img" aria-label="Roof Engine" className="inline-flex items-center gap-3">
+        <Mark className="h-9 w-auto" />
+        <svg viewBox="320 516 900 267" className="h-[1.65rem] w-auto" fill="currentColor" fillRule="evenodd" aria-hidden="true">
+          <path d={`${ROOF_WORD}${ENGINE_WORD}`} />
+        </svg>
+      </span>
+    </span>
+  );
+}
