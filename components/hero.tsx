@@ -19,7 +19,7 @@ export function Hero() {
             Don&apos;t just take our word for it. Submit your details and let our AI Sales Assistant call you. Experience a real conversation and see how it could work for your roofing business.
           </p>
           <a href={FORM_HREF} className="btn mt-8 w-full sm:w-auto">
-            CHALLENGE ACCEPTED – CALL ME NOW! <ArrowRight size={20} aria-hidden="true" />
+            CHALLENGE ACCEPTED&nbsp;– CALL ME NOW! <ArrowRight size={20} aria-hidden="true" />
           </a>
           <p className="mt-4 max-w-[30rem] text-sm text-quiet">No sales pitch. No complicated demo. Just a real conversation with AI.</p>
         </div>
