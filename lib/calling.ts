@@ -4,7 +4,9 @@ import type { LeadInput } from "./lead.ts";
 export type Lead = LeadInput & { submittedAt: string };
 
 export type CallResult =
-  | { status: "initiated"; callId: string }
+  | { status: "initiated" }
+  /** The number has the right shape but is not in use (for example an unused area code). */
+  | { status: "invalid_phone" }
   | { status: "not_configured" }
   | { status: "failed"; reason: string }
   /** The provider may or may not have placed the call (timeout, dropped connection). */
@@ -22,11 +24,8 @@ const post = (url: string, token: string | undefined, body: unknown) =>
   });
 
 /**
- * INTEGRATION POINT: starts the outbound AI call.
- *
- * Default contract: POST { to, lead } to CALL_PROVIDER_URL; the provider answers 2xx with { "callId": "..." }.
- * If your provider's API differs, change the request body and the callId lookup here. Nothing else in the app
- * knows which provider is used. Report "initiated" only when the provider has confirmed the call.
+ * Starts Rebecca's call: sends the form to Roof Engine's lead intake (CALL_PROVIDER_URL is its private form link).
+ * "accepted" means the lead and consent are saved and the call is lined up; it normally rings within seconds.
  */
 export async function initiateCall(lead: Lead): Promise<CallResult> {
   const url = process.env.CALL_PROVIDER_URL;
@@ -34,17 +33,27 @@ export async function initiateCall(lead: Lead): Promise<CallResult> {
 
   let res: Response;
   try {
-    res = await post(url, process.env.CALL_PROVIDER_API_KEY, { to: lead.phone, lead });
+    res = await post(url, undefined, {
+      submission_id: crypto.randomUUID(), // without it, the same details sent again are ignored as a repeat
+      form: "30-Second Challenge",
+      name: lead.fullName,
+      email: lead.email,
+      phone: lead.phone,
+      Company: lead.companyName,
+      // Not "service": Rebecca treats any answer with that word in its name as the work the person wants done.
+      "Area they cover": lead.serviceArea,
+      "Roofing work they offer": lead.services,
+      call_consent: lead.consent ? "yes" : "no",
+    });
   } catch (error) {
     return { status: "unconfirmed", reason: String(error) };
   }
-  if (!res.ok) return { status: "failed", reason: `provider answered ${res.status}` };
-
-  const data: unknown = await res.json().catch(() => null);
-  const callId = data && typeof data === "object" && "callId" in data ? data.callId : null;
-  return typeof callId === "string" && callId
-    ? { status: "initiated", callId }
-    : { status: "unconfirmed", reason: "provider answered 2xx without a callId" };
+  const data = (await res.json().catch(() => null)) as { status?: string; error_code?: string } | null;
+  if (data?.error_code === "PHONE_INVALID") return { status: "invalid_phone" };
+  if (!res.ok) return { status: "failed", reason: `intake answered ${res.status}` };
+  if (data?.status === "accepted") return { status: "initiated" };
+  if (data?.status === "rejected") return { status: "failed", reason: "intake rejected the lead" };
+  return { status: "unconfirmed", reason: "intake answered 2xx without accepting the lead" };
 }
 
 /** Sends the lead to your CRM or automation webhook. True only when the receiver accepted it. */

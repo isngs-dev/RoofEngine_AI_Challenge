@@ -5,11 +5,12 @@ import { AnimatePresence, m } from "framer-motion";
 import { ArrowRight, ChevronDown, LoaderCircle, PhoneCall } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useForm, useWatch, type UseFormRegisterReturn } from "react-hook-form";
-import { formatUsPhone, leadSchema, SERVICES, type ChallengeResponse, type LeadField, type LeadInput } from "@/lib/lead";
+import { CALL_CONSENT, formatUsPhone, leadSchema, SERVICES, type ChallengeResponse, type LeadField, type LeadInput } from "@/lib/lead";
 import { GableWave } from "./gable-wave";
 
 const FIELDS = Object.keys(leadSchema.shape) as LeadField[];
-const EMPTY = { fullName: "", companyName: "", email: "", phone: "", serviceArea: "", services: "" as LeadInput["services"] };
+const DETAILS = FIELDS.filter((f) => f !== "consent"); // the box is not one of the "six details"
+const EMPTY = { fullName: "", companyName: "", email: "", phone: "", serviceArea: "", services: "" as LeadInput["services"], consent: false as LeadInput["consent"] };
 const BARS = 48;
 
 const noop = () => () => {};
@@ -47,7 +48,7 @@ export function LeadForm() {
   // False until React has taken over. A click before that would be a native submit that reloads the page.
   const ready = useSyncExternalStore(noop, () => true, () => false);
   const values = useWatch({ control });
-  const done = FIELDS.filter((f) => leadSchema.shape[f].safeParse(values[f]).success).length;
+  const done = DETAILS.filter((f) => leadSchema.shape[f].safeParse(values[f]).success).length;
 
   useEffect(() => {
     if (calling) confirmation.current?.focus();
@@ -102,9 +103,9 @@ export function LeadForm() {
           </>
         )}
         <div className="mt-5">
-          {!calling && <p className="text-sm font-semibold tabular-nums">{done === FIELDS.length ? "Ready when you are" : `${done} of ${FIELDS.length} details in`}</p>}
+          {!calling && <p className="text-sm font-semibold tabular-nums">{done === DETAILS.length ? "Ready when you are" : `${done} of ${DETAILS.length} details in`}</p>}
           {/* The roof fills in as the visitor completes the form */}
-          <GableWave bars={BARS} base eave={0.12} lit={calling ? BARS : (done / FIELDS.length) * BARS} animate={calling || isSubmitting} className="mt-2 h-14 w-full text-[#3a4c6e] sm:h-16" />
+          <GableWave bars={BARS} base eave={0.12} lit={calling ? BARS : (done / DETAILS.length) * BARS} animate={calling || isSubmitting} className="mt-2 h-14 w-full text-[#3a4c6e] sm:h-16" />
         </div>
       </div>
 
@@ -150,6 +151,14 @@ export function LeadForm() {
             </Field>
           </div>
 
+          <div className="mt-6">
+            <label htmlFor="consent" className="flex items-start gap-3 text-sm text-ink">
+              <input {...props("consent")} type="checkbox" className="mt-0.5 size-5 shrink-0 accent-navy" />
+              <span>{CALL_CONSENT}</span>
+            </label>
+            <ErrorText name="consent" error={errors.consent?.message} />
+          </div>
+
           <div className="absolute -left-[9999px]" aria-hidden="true">
             <label htmlFor="website">Leave this empty</label>
             <input id="website" name="website" tabIndex={-1} autoComplete="off" />
@@ -178,7 +187,6 @@ export function LeadForm() {
             )}
           </button>
           <p className="mt-4 text-sm font-medium text-ink">Your AI Sales Assistant will call you after you submit your inquiry. Make sure your phone is nearby!</p>
-          <p className="mt-2 text-sm text-quiet">By submitting, you agree to receive an automated call that uses an AI voice from Roof Engine AI at the number you entered.</p>
         </form>
       )}
     </div>
@@ -190,13 +198,19 @@ function Field({ name, label, error, children }: { name: LeadField; label: strin
     <div className="flex flex-col">
       <label htmlFor={name} className="mb-1.5 text-[0.92rem] font-semibold text-navy">{label}</label>
       <div className="mt-auto">{children}</div>
-      <AnimatePresence initial={false}>
-        {error && (
-          <m.p id={`${name}-error`} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden pt-1.5 text-sm font-medium text-error">
-            {error}
-          </m.p>
-        )}
-      </AnimatePresence>
+      <ErrorText name={name} error={error} />
     </div>
+  );
+}
+
+function ErrorText({ name, error }: { name: LeadField; error?: string }) {
+  return (
+    <AnimatePresence initial={false}>
+      {error && (
+        <m.p id={`${name}-error`} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden pt-1.5 text-sm font-medium text-error">
+          {error}
+        </m.p>
+      )}
+    </AnimatePresence>
   );
 }

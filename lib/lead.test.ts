@@ -11,6 +11,7 @@ const valid = {
   phone: "(512) 555-0134",
   serviceArea: "Austin, TX",
   services: "Roof Repair",
+  consent: true,
 } as const;
 const lead: Lead = { ...valid, phone: "+15125550134", submittedAt: "2026-01-01T00:00:00.000Z" };
 const realFetch = globalThis.fetch;
@@ -39,20 +40,50 @@ test("schema accepts a full lead and rejects bad fields", () => {
     assert.equal(leadSchema.safeParse({ ...valid, ...bad }).success, false, JSON.stringify(bad));
 });
 
-test("a call is only 'initiated' when the provider confirms it", async () => {
+test("no call without a ticked consent box", () => {
+  for (const consent of [false, undefined, "yes"]) assert.equal(leadSchema.safeParse({ ...valid, consent }).success, false);
+});
+
+test("a call is only 'initiated' when Rebecca's system accepts it", async () => {
   assert.equal((await initiateCall(lead)).status, "not_configured");
-  process.env.CALL_PROVIDER_URL = "https://provider.test/calls";
+  process.env.CALL_PROVIDER_URL = "https://provider.test/forms/token";
   const cases: [() => Promise<Response>, string][] = [
-    [async () => Response.json({ callId: "abc" }), "initiated"],
+    [async () => Response.json({ status: "accepted" }), "initiated"],
+    [async () => Response.json({ status: "rejected" }), "failed"],
     [async () => Response.json({ ok: true }), "unconfirmed"],
     [async () => new Response("ok"), "unconfirmed"],
-    [async () => new Response("no", { status: 401 }), "failed"],
+    [async () => Response.json({ error_code: "PHONE_INVALID" }, { status: 422 }), "invalid_phone"],
+    [async () => Response.json({ error_code: "FORM_FIELDS_REQUIRED" }, { status: 422 }), "failed"],
+    [async () => new Response("no", { status: 404 }), "failed"],
     [async () => { throw new TypeError("network"); }, "unconfirmed"],
   ];
   for (const [mock, expected] of cases) {
     globalThis.fetch = mock as typeof fetch;
     assert.equal((await initiateCall(lead)).status, expected);
   }
+});
+
+test("sends the fields Rebecca's system reads, with a new id each time", async () => {
+  process.env.CALL_PROVIDER_URL = "https://provider.test/forms/token";
+  const sent: Record<string, string>[] = [];
+  globalThis.fetch = (async (_url: string, init: RequestInit) => {
+    sent.push(JSON.parse(String(init.body)));
+    return Response.json({ status: "accepted" });
+  }) as typeof fetch;
+  await initiateCall(lead);
+  await initiateCall(lead);
+  const { submission_id, ...fields } = sent[0];
+  assert.deepEqual(fields, {
+    form: "30-Second Challenge",
+    name: "Test Contractor",
+    email: "test@example.com",
+    phone: "+15125550134",
+    Company: "Test Roofing",
+    "Area they cover": "Austin, TX",
+    "Roofing work they offer": "Roof Repair",
+    call_consent: "yes",
+  });
+  assert.ok(submission_id && submission_id !== sent[1].submission_id);
 });
 
 test("rate limit blocks, expires and releases", () => {

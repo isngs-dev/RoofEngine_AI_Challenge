@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "Organization", "@id": `${site.url}/#organization`, name: site.name, url: `${site.url}/`, logo: `${site.url}/apple-icon`, description: "AI Sales Assistant and roofing marketing automation for roofing contractors in the United States." },
+    { "@type": "Organization", "@id": `${site.url}/#organization`, name: site.name, url: `${site.url}/`, logo: `${site.url}/roof-engine-mark.svg`, description: "AI Sales Assistant and roofing marketing automation for roofing contractors in the United States." },
     { "@type": "WebSite", "@id": `${site.url}/#website`, name: site.name, url: `${site.url}/`, description: site.description, inLanguage: "en-US", publisher: { "@id": `${site.url}/#organization` } },
   ],
 };

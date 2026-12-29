@@ -9,6 +9,13 @@ export const SERVICES = [
   "Other",
 ] as const;
 
+/**
+ * The words beside the consent box. They must match, word for word, the call wording saved for Roof Engine in the
+ * admin console (Outreach > Lead intake): that saved text is stored as the proof of what each person agreed to.
+ */
+export const CALL_CONSENT =
+  "I agree that Roof Engine (iSN Business Solutions LLP) may call me at the number above about my inquiry, including with automated technology and an AI assistant. Calls may be recorded. I can ask to stop at any time. Consent is not a condition of purchase.";
+
 // +1 is shared with Canada and the Caribbean. Calls there can be billed as international,
 // so a form that triggers calls has to reject them rather than just check for ten digits.
 const NON_US_AREA_CODES = new Set(
@@ -61,6 +68,7 @@ export const leadSchema = z.object({
     .refine((v) => toUsE164(v) !== null, "Enter a valid 10-digit US phone number."),
   serviceArea: text("Enter the city, state or area you serve."),
   services: z.enum(SERVICES, "Choose the service that fits best."),
+  consent: z.literal(true, "Tick this box so our AI assistant may call you."),
 });
 
 export type LeadInput = z.infer<typeof leadSchema>;

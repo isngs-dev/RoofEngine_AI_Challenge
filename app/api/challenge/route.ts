@@ -41,6 +41,9 @@ export async function POST(request: Request) {
   switch (call.status) {
     case "initiated":
       return reply({ status: "call_initiated" }, 200);
+    case "invalid_phone":
+      release(phoneKey);
+      return reply({ status: "invalid", fieldErrors: { phone: ["That number doesn't look right. Please check it."] } }, 422);
     case "not_configured":
       release(phoneKey);
       console.warn("[challenge] CALL_PROVIDER_URL is not set: no call was placed.");

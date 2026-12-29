@@ -18,7 +18,7 @@ Copy `.env.example` to `.env.local` (or set these on your host):
 | Variable | Needed for |
 | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Canonical URL, sitemap, robots.txt, social cards. Set it **before** building. |
-| `CALL_PROVIDER_URL`, `CALL_PROVIDER_API_KEY` | Placing the AI call. |
+| `CALL_PROVIDER_URL` | Placing the AI call. Private: treat it like a password. |
 | `LEAD_WEBHOOK_URL`, `LEAD_WEBHOOK_SECRET` | Optional. Sends every valid lead to your CRM, so it is kept even if the call fails. |
 
 Also required, outside this code:
@@ -28,17 +28,13 @@ Also required, outside this code:
 
 ## Connecting the calling system
 
-The only file that knows about the provider is `lib/calling.ts`. By default it sends:
+The form calls through Rebecca, Roof Engine's AI assistant. `lib/calling.ts` posts it to Roof Engine's lead intake
+(`CALL_PROVIDER_URL`, the private form link from the admin console under Outreach > Lead intake). `{ "status": "accepted" }`
+means the lead and consent are saved and the call is lined up; it normally rings within seconds. Someone she contacted in the
+last hour is called later instead.
 
-```
-POST {CALL_PROVIDER_URL}
-Authorization: Bearer {CALL_PROVIDER_API_KEY}
-
-{ "to": "+15125550134",
-  "lead": { "fullName", "companyName", "email", "phone", "serviceArea", "services", "submittedAt" } }
-```
-
-and expects a 2xx answer containing `{ "callId": "..." }`. If your provider's API is different, edit `initiateCall()`.
+The words beside the consent box (`CALL_CONSENT` in `lib/lead.ts`) must stay identical to the call wording saved on that same
+admin page. Change both together.
 
 What the visitor sees, by result of `POST /api/challenge`:
 
@@ -47,7 +43,7 @@ What the visitor sees, by result of `POST /api/challenge`:
 | `call_initiated` | 200 | "Your challenge is about to begin!" (the only success screen) |
 | `not_configured` | 503 | Calling isn't switched on, no call was placed |
 | `call_failed` | 502 | The call couldn't be started, try again |
-| `call_unconfirmed` | 502 | Couldn't confirm the call (timeout, or no `callId`) |
+| `call_unconfirmed` | 502 | Couldn't confirm the call (timeout, or an unclear answer) |
 | `already_requested` | 409 | This number was requested in the last 10 minutes |
 | `rate_limited` | 429 | Too many attempts from this connection |
 | `invalid` | 422 | Errors beside the fields |
