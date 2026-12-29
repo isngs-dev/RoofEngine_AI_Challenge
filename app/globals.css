@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+@theme {
+  --color-white: #ffffff;
+  --color-warm: #f7f7f5;
+  --color-navy: #101d35;
+  --color-navy-2: #1a2a47;
+  --color-orange: #e87535;
+  --color-ink: #202631;
+  /* Brand muted grey is 4.3:1 on white, so small text uses the slightly darker "quiet". */
+  --color-muted: #737b87;
+  --color-quiet: #5b6370;
+  --color-mist: #aeb7c6;
+  --color-line: #e8e9ec;
+  --color-error: #b3261e;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-manrope), system-ui, sans-serif;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 4.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-white);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  button:not(:disabled), select { cursor: pointer; }
+  :focus-visible {
+    outline: 3px solid var(--color-orange);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+/* Off-screen sections skip layout during first load, which halves layout time on phones.
+   MotionProvider switches them on right after. */
+main > section + section { content-visibility: auto; contain-intrinsic-size: auto 1100px; }
+#what-it-does { contain-intrinsic-size: auto 3000px; }
+
+@layer components {
+  .wrap { margin-inline: auto; width: 100%; max-width: 80rem; padding-inline: 1.25rem; }
+  @media (width >= 40rem) { .wrap { padding-inline: 2.25rem; } }
+
+  .title { font-size: clamp(1.85rem, 1.25rem + 2.1vw, 3rem); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+    min-height: 3.5rem;
+    padding: 0.8rem 1.6rem;
+    border-radius: 6px;
+    background: var(--color-orange);
+    color: var(--color-navy);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1rem;
+    line-height: 1.2;
+    text-align: center;
+    text-wrap: balance;
+    transition: background-color 0.2s, transform 0.2s var(--ease-out), box-shadow 0.2s;
+  }
+  .btn:hover:not(:disabled) { background: #f28748; transform: translateY(-2px); box-shadow: 0 10px 22px -12px rgb(232 117 53 / 0.8); }
+  .btn:active:not(:disabled) { transform: translateY(0) scale(0.985); box-shadow: none; }
+  .btn svg { flex: none; transition: transform 0.25s var(--ease-out); }
+  .btn:hover svg { transform: translateX(3px); }
+  .btn:disabled { opacity: 0.75; cursor: progress; }
+  .btn-sm { min-height: 2.75rem; padding: 0.5rem 1.1rem; font-size: 0.9rem; }
+
+  .field {
+    display: block;
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.7rem 0.95rem;
+    border: 1px solid #8a929e;
+    border-radius: 6px;
+    background: var(--color-white);
+    color: var(--color-ink);
+    font-size: 1rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .field::placeholder { color: var(--color-muted); }
+  .field:hover { border-color: var(--color-navy); }
+  .field:focus { outline: none; border-color: var(--color-navy); box-shadow: 0 0 0 3px rgb(232 117 53 / 0.45); }
+  .field[aria-invalid="true"] { border-color: var(--color-error); box-shadow: 0 0 0 1px var(--color-error); }
+
+  /* Time-of-day slider */
+  .range { appearance: none; width: 100%; height: 2.75rem; background: transparent; cursor: grab; }
+  .range::-webkit-slider-runnable-track { height: 2px; background: rgb(255 255 255 / 0.35); }
+  .range::-moz-range-track { height: 2px; background: rgb(255 255 255 / 0.35); }
+  .range::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -13px; border-radius: 6px; background: var(--color-orange); border: 7px solid var(--color-white); }
+  .range::-moz-range-thumb { width: 14px; height: 14px; border-radius: 6px; background: var(--color-orange); border: 7px solid var(--color-white); }
+
+  /* Section edges cut like a roof pitch */
+  .pitch { --rise: clamp(1.5rem, 5vw, 5rem); clip-path: polygon(0 var(--rise), 68% 0, 100% calc(var(--rise) * 0.47), 100% 100%, 0 100%); margin-top: calc(var(--rise) * -1); }
+
+  .wave-bar { transform-box: view-box; transform-origin: center; animation: wave 1.5s ease-in-out infinite alternate; }
+  .wave-bar.from-base { transform-origin: bottom; animation-name: wave-low; }
+  .ring { animation: ring 2.2s var(--ease-out) infinite; }
+}
+
+@keyframes wave { from { transform: scaleY(0.55); } to { transform: scaleY(1); } }
+@keyframes wave-low { from { transform: scaleY(0.8); } to { transform: scaleY(1); } }
+@keyframes ring { from { transform: scale(1); opacity: 0.55; } to { transform: scale(1.75); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+  .ring { opacity: 0; }
+}
