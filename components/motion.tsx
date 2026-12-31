@@ -1,6 +1,7 @@
 "use client";
 
 import { LazyMotion, m, MotionConfig, useInView, useReducedMotion } from "framer-motion";
+import { Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 export const ease = [0.22, 1, 0.36, 1] as const;
@@ -71,4 +72,35 @@ export function useSteps(last: number, everyMs: number) {
     setStep(i);
   };
   return { ref, seen, step: reduced && !taken && seen ? last : step, pick };
+}
+
+/** Counts 0..beats-1 over and over while the element is on screen. `still` means reduced motion: show the finished state. */
+export function useLoop<T extends HTMLElement>(beats: number, everyMs: number) {
+  const ref = useRef<T>(null);
+  const visible = useInView(ref, { amount: 0.25 });
+  const reduced = useReducedMotion();
+  const [tick, setTick] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (!visible || reduced || paused) return;
+    const t = setInterval(() => setTick((n) => (n + 1) % beats), everyMs);
+    return () => clearInterval(t);
+  }, [visible, reduced, paused, beats, everyMs]);
+
+  return { ref, tick, paused, toggle: () => setPaused(!paused), still: !!reduced && visible };
+}
+
+export function PauseButton({ paused, onClick, className = "" }: { paused: boolean; onClick: () => void; className?: string }) {
+  const Icon = paused ? Play : Pause;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={paused ? "Play animation" : "Pause animation"}
+      className={`grid shrink-0 place-items-center rounded-full bg-line text-navy transition-colors hover:bg-orange ${className}`}
+    >
+      <Icon className="size-[45%]" fill="currentColor" aria-hidden="true" />
+    </button>
+  );
 }

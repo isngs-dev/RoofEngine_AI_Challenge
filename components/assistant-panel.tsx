@@ -1,7 +1,7 @@
 "use client";
 
 import { BotMessageSquare, Check } from "lucide-react";
-import { useSteps } from "./motion";
+import { PauseButton, useLoop } from "./motion";
 
 const messages = [
   { ai: false, text: "I noticed a few missing shingles after last night's storm." },
@@ -19,8 +19,8 @@ const details = [
 
 /** A homeowner inquiry being handled: the conversation on the left, what the assistant noted on the right. */
 export function AssistantPanel() {
-  const { ref, step } = useSteps(messages.length - 1, 1300);
-  const said = step + 1; // The first message is always there, so the panel never looks empty.
+  const { ref, tick, paused, toggle, still } = useLoop<HTMLElement>(messages.length + 3, 1300); // 3 extra beats to read the result
+  const said = still ? messages.length : Math.min(tick + 1, messages.length); // The first message is always there, so the panel never looks empty.
 
   return (
     <figure ref={ref} className="mx-auto max-w-5xl text-left">
@@ -33,6 +33,7 @@ export function AssistantPanel() {
             <p className="font-display text-lg leading-snug font-bold text-navy">AI Sales Assistant</p>
             <p className="text-sm text-quiet">New homeowner inquiry</p>
           </div>
+          <PauseButton paused={paused} onClick={toggle} className="size-11 motion-reduce:hidden" />
         </div>
         <div className="grid lg:grid-cols-[1.55fr_1fr]">
           <ol className="flex flex-col gap-3 p-5 sm:p-7">
@@ -44,7 +45,7 @@ export function AssistantPanel() {
                   {typing && (
                     <span aria-hidden="true" className="absolute top-0 left-0 flex h-11 items-center gap-1.5 rounded-xl rounded-bl-sm bg-navy px-4">
                       {[0, 1, 2].map((d) => (
-                        <span key={d} className="size-1.5 animate-pulse rounded-full bg-white" style={{ animationDelay: `${d * 0.2}s` }} />
+                        <span key={d} className="size-1.5 animate-pulse rounded-full bg-white" style={{ animationDelay: `${d * 0.2}s`, animationPlayState: paused ? "paused" : "running" }} />
                       ))}
                     </span>
                   )}

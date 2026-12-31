@@ -5,6 +5,7 @@ import { BotMessageSquare, Phone, PhoneOff, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { FORM_HREF } from "@/lib/site";
 import { GableWave } from "./gable-wave";
+import { PauseButton } from "./motion";
 
 const LENGTH = 30;
 const script = [
@@ -22,30 +23,33 @@ type Phase = "incoming" | "live" | "ended";
 export function HeroPhone() {
   const [phase, setPhase] = useState<Phase>("incoming");
   const [sec, setSec] = useState(0);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    if (phase !== "live") return;
+    if (phase !== "live" || paused) return;
     const t = setInterval(() => setSec((s) => s + 1), 1000);
     return () => clearInterval(t);
-  }, [phase]);
+  }, [phase, paused]);
 
   const live = phase === "live" && sec < LENGTH;
   const ended = phase === "ended" || (phase === "live" && sec >= LENGTH);
   const start = () => {
     setSec(0);
+    setPaused(false);
     setPhase("live");
   };
   const lines = script.filter((l) => l.at <= sec);
   const aiSpeaking = lines.at(-1)?.ai;
 
   return (
-    <div className="hero-phone relative w-[17.5rem] rounded-[2.6rem] bg-[#0a1324] p-2 shadow-[0_40px_70px_-30px_rgb(0_0_0/0.75),0_0_0_1px_rgb(255_255_255/0.14)] sm:w-[18.5rem]">
+    <div data-paused={paused || undefined} className="hero-phone relative w-[17.5rem] rounded-[2.6rem] bg-[#0a1324] p-2 shadow-[0_40px_70px_-30px_rgb(0_0_0/0.75),0_0_0_1px_rgb(255_255_255/0.14)] sm:w-[18.5rem]">
       <div className="hero-screen flex max-lg:h-[34rem] flex-col overflow-hidden rounded-[2.1rem] bg-white">
         <div className="flex items-center justify-between px-6 pt-4 text-xs font-semibold text-navy">
           <span>Interactive preview</span>
-          <span className="tabular-nums" aria-hidden="true">
+          <span className="mr-2 ml-auto tabular-nums" aria-hidden="true">
             0:{String(Math.min(sec, LENGTH)).padStart(2, "0")} / 0:30
           </span>
+          <PauseButton paused={paused} onClick={() => setPaused(!paused)} className="-my-2 -mr-2 size-9" />
         </div>
         <div className="mx-6 mt-3 h-[3px] bg-line" aria-hidden="true">
           <div className="h-full origin-left bg-orange transition-transform duration-1000 ease-linear" style={{ transform: `scaleX(${Math.min(sec, LENGTH) / LENGTH})` }} />

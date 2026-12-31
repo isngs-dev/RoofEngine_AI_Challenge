@@ -28,8 +28,8 @@ export function Workflow() {
             <h2 id="workflow-title" className="title text-navy">More Than an AI Assistant. Your Complete Roofing Growth System.</h2>
           </Reveal>
           <Reveal delay={0.08} className="mt-6 max-w-lg space-y-3 lg:mt-0">
-            <p className="font-display text-lg font-semibold text-ink">Your AI Sales Assistant is just one part of Roof Engine.</p>
-            <p className="text-quiet">Roof Engine brings the essential elements of your roofing marketing and sales process together.</p>
+            <p className="font-display text-lg font-semibold text-ink">Your AI Sales Assistant is just one part of iSN&apos;s Roof Engine.</p>
+            <p className="text-quiet">iSN&apos;s Roof Engine brings the essential elements of your roofing marketing and sales process together.</p>
           </Reveal>
         </div>
 

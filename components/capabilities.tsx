@@ -1,8 +1,7 @@
 "use client";
 
-import { m, useInView, useReducedMotion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
-import { Reveal } from "./motion";
+import { m } from "framer-motion";
+import { Reveal, useLoop } from "./motion";
 
 const items = [
   { title: "Respond Around the Clock", text: "Engage with incoming homeowner inquiries 24/7 instead of making them wait for a callback.", Scene: Clock },
@@ -15,19 +14,9 @@ const BEAT_MS = 1200;
 
 /** Four benefits, one screen that plays them in turn. Loops by itself while visible; there is nothing to operate. */
 export function Capabilities() {
-  const ref = useRef<HTMLDivElement>(null);
-  const visible = useInView(ref, { amount: 0.25 });
-  const reduced = useReducedMotion();
-  const [tick, setTick] = useState(0);
-
-  useEffect(() => {
-    if (!visible || reduced) return;
-    const t = setInterval(() => setTick((n) => (n + 1) % (items.length * BEATS)), BEAT_MS);
-    return () => clearInterval(t);
-  }, [visible, reduced]);
-
+  const { ref, tick, still } = useLoop<HTMLDivElement>(items.length * BEATS, BEAT_MS);
   const active = Math.floor(tick / BEATS);
-  const beat = reduced && visible ? BEATS - 1 : tick % BEATS;
+  const beat = still ? BEATS - 1 : tick % BEATS;
   const { Scene } = items[active];
 
   return (

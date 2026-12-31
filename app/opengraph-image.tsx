@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { MARK } from "@/components/logo";
 
-export const alt = "Roof Engine AI: take the 30-Second Challenge and get a call from an AI Sales Assistant";
+export const alt = "iSN's Roof Engine: take the 30-Second Challenge and get a call from an AI Sales Assistant";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -20,7 +20,7 @@ export default function OpengraphImage() {
               <path d={MARK.arc} fill="none" stroke="#e87535" strokeWidth="30" />
               <path d={MARK.arrow} fill="#e87535" />
             </svg>
-            <span style={{ marginLeft: 22 }}>Roof Engine AI</span>
+            <span style={{ marginLeft: 22 }}>iSN&apos;s Roof Engine</span>
           </div>
           <div style={{ display: "flex", fontSize: 68, lineHeight: 1.1, marginTop: 34, letterSpacing: "-0.03em", maxWidth: 1000 }}>Give us 30 seconds. Experience your AI Sales Assistant.</div>
         </div>

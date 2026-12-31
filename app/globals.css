@@ -121,10 +121,11 @@ main > section + section { content-visibility: auto; contain-intrinsic-size: aut
   .field:focus { outline: none; border-color: var(--color-navy); box-shadow: 0 0 0 3px rgb(232 117 53 / 0.45); }
   .field[aria-invalid="true"] { border-color: var(--color-error); box-shadow: 0 0 0 1px var(--color-error); }
 
-
   .wave-bar { transform-box: view-box; transform-origin: center; animation: wave 1.5s ease-in-out infinite alternate; }
   .wave-bar.from-base { transform-origin: bottom; animation-name: wave-low; }
   .ring { animation: ring 2.2s var(--ease-out) infinite; }
+  /* The phone's pause button also freezes the waveform behind it */
+  .hero-house:has([data-paused]) :is(.wave-bar, .ring) { animation-play-state: paused; }
 }
 
 @keyframes wave { from { transform: scaleY(0.55); } to { transform: scaleY(1); } }
