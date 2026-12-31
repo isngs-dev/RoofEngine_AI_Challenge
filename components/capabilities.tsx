@@ -1,231 +1,180 @@
 "use client";
 
-import { AnimatePresence, m, useInView } from "framer-motion";
-import { useRef, useState, type ReactNode } from "react";
-import { Reveal, useSteps } from "./motion";
+import { m, useInView, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { Reveal } from "./motion";
 
+const items = [
+  { title: "Respond Around the Clock", text: "Engage with incoming homeowner inquiries 24/7 instead of making them wait for a callback.", Scene: Clock },
+  { title: "Understand Customer Needs", text: "Have conversations, answer initial questions, and gather important details about roofing projects.", Scene: Understand },
+  { title: "Keep the Conversation Moving", text: "Help potential customers take the next step instead of letting inquiries go cold.", Scene: NextStep },
+  { title: "Support Your Follow-Up Process", text: "Work alongside automated follow-ups to keep homeowners engaged and opportunities moving.", Scene: FollowUp },
+];
+const BEATS = 5; // Each scene plays in five beats, then the next one starts.
+const BEAT_MS = 1200;
+
+/** Four benefits, one screen that plays them in turn. Loops by itself while visible; there is nothing to operate. */
 export function Capabilities() {
-  return (
-    <section id="what-it-does" aria-labelledby="capabilities-title" className="pitch relative bg-navy pt-28 pb-24 text-white lg:pt-44 lg:pb-32">
-      <div className="wrap">
-        <div className="lg:grid lg:grid-cols-12 lg:gap-10">
-          <Reveal className="lg:col-span-8">
-            <h2 id="capabilities-title" className="title max-w-[21ch]">Now Imagine This Happening With Every Homeowner Who Contacts Your Business.</h2>
-          </Reveal>
-          <Reveal delay={0.08} className="mt-7 max-w-2xl space-y-4 lg:col-span-6 lg:col-start-7 lg:mt-10">
-            <p className="font-display text-xl font-semibold text-orange">What you just experienced is more than an AI phone call.</p>
-            <p className="text-lg text-mist">Imagine having an AI Sales Assistant ready to engage your potential customers, even when you&apos;re on a job site, attending meetings, or away from your phone.</p>
-          </Reveal>
-        </div>
+  const ref = useRef<HTMLDivElement>(null);
+  const visible = useInView(ref, { amount: 0.25 });
+  const reduced = useReducedMotion();
+  const [tick, setTick] = useState(0);
 
-        <AroundTheClock />
-        <Understand />
-        <KeepMoving />
-        <FollowUp />
+  useEffect(() => {
+    if (!visible || reduced) return;
+    const t = setInterval(() => setTick((n) => (n + 1) % (items.length * BEATS)), BEAT_MS);
+    return () => clearInterval(t);
+  }, [visible, reduced]);
+
+  const active = Math.floor(tick / BEATS);
+  const beat = reduced && visible ? BEATS - 1 : tick % BEATS;
+  const { Scene } = items[active];
+
+  return (
+    <section id="what-it-does" aria-labelledby="capabilities-title" className="pitch relative bg-navy pt-20 pb-16 text-white lg:pt-28 lg:pb-20">
+      <div className="wrap">
+        <Reveal className="grid gap-5 lg:grid-cols-[1.15fr_1fr] lg:items-end lg:gap-16">
+          <h2 id="capabilities-title" className="text-[clamp(1.75rem,1.2rem+1.7vw,2.5rem)]">Now Imagine This Happening With Every Homeowner Who Contacts Your Business.</h2>
+          <div className="space-y-2">
+            <p className="font-display text-lg font-semibold text-orange">What you just experienced is more than an AI phone call.</p>
+            <p className="text-mist">Imagine having an AI Sales Assistant ready to engage your potential customers, even when you&apos;re on a job site, attending meetings, or away from your phone.</p>
+          </div>
+        </Reveal>
+
+        <div ref={ref} className="mt-9 grid gap-8 lg:mt-10 lg:grid-cols-[1fr_1.25fr] lg:items-stretch lg:gap-14">
+          <ol className="flex flex-col justify-between gap-5 max-lg:order-2">
+            {items.map((item, i) => (
+              <li key={item.title} className="relative pl-5">
+                <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3px] bg-white/15">
+                  <span
+                    className="block size-full origin-top bg-orange"
+                    style={{ transform: `scaleY(${i === active ? (beat + 1) / BEATS : 0})`, transition: i === active ? `transform ${BEAT_MS}ms linear` : "transform 300ms" }}
+                  />
+                </span>
+                <h3 className={`text-lg transition-colors duration-500 sm:text-xl ${i === active ? "text-white" : "text-mist"}`}>{item.title}</h3>
+                <p className={`mt-1 text-[0.95rem] leading-normal transition-colors duration-500 ${i === active ? "text-white" : "text-mist"}`}>{item.text}</p>
+              </li>
+            ))}
+          </ol>
+
+          {/* Illustration only: the list says the same in words */}
+          <div aria-hidden="true" className="relative h-[21rem] overflow-hidden rounded-lg bg-white text-ink lg:h-auto lg:min-h-[22rem]">
+            <m.div key={active} className="absolute inset-0 p-5 sm:p-8" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.45 }}>
+              <Scene beat={beat} />
+            </m.div>
+          </div>
+        </div>
       </div>
     </section>
   );
 }
 
-function Copy({ n, title, children, className = "" }: { n: string; title: string; children: ReactNode; className?: string }) {
-  return (
-    <Reveal className={className}>
-      <h3 className="text-[clamp(1.6rem,1.1rem+1.7vw,2.5rem)]">
-        <span className="mb-3 block text-lg tracking-normal text-orange">{n} </span>
-        {title}
-      </h3>
-      <p className="mt-4 max-w-md text-lg text-mist">{children}</p>
-    </Reveal>
-  );
-}
+const show = (on: boolean) => `transition duration-500 ease-out ${on ? "" : "translate-y-2 opacity-0"}`;
 
-/* 01: drag the hour; the light travels over the roof and the assistant's status never changes. */
-function AroundTheClock() {
-  const [hour, setHour] = useState(21);
-  const p = hour / 23;
-  const x = 60 + p * 1080;
-  const y = 250 - (1 - Math.abs(p - 0.5) * 2) * 190;
-  const dark = hour < 6 || hour >= 19;
-  const time = `${hour % 12 || 12}:00 ${hour < 12 ? "AM" : "PM"}`;
-  const you = hour >= 8 && hour < 16 ? "on a job site" : hour >= 16 && hour < 19 ? "attending a meeting" : "away from your phone";
+/* The sun crosses the roof; the assistant's status never changes. */
+const hours = [
+  { time: "8:00 AM", you: "on a job site", x: 150, y: 172 },
+  { time: "12:00 PM", you: "on a job site", x: 300, y: 72 },
+  { time: "4:00 PM", you: "attending a meeting", x: 450, y: 172 },
+  { time: "9:00 PM", you: "away from your phone", x: 490, y: 62 },
+];
 
+function Clock({ beat }: { beat: number }) {
+  const h = hours[Math.min(beat, 3)];
+  const dark = beat >= 3;
   return (
-    <div className="mt-20 border-t border-white/20 pt-12 lg:mt-28">
-      <div className="grid gap-8 lg:grid-cols-2 lg:gap-16">
-        <Copy n="01" title="Respond Around the Clock">Engage with incoming homeowner inquiries 24/7 instead of making them wait for a callback.</Copy>
-        <Reveal delay={0.1} className="lg:justify-self-end lg:text-right">
-          <output htmlFor="hour" className="block font-display text-5xl font-extrabold tracking-tight tabular-nums lg:text-7xl">{time}</output>
-          <p className="mt-2 text-mist">You: {you}</p>
-          <p className="font-semibold text-orange">AI Sales Assistant: ready to respond</p>
-        </Reveal>
+    <div className="flex h-full flex-col">
+      <div className="flex items-start justify-between gap-4">
+        <p className="font-display text-3xl font-extrabold tracking-tight whitespace-nowrap text-navy tabular-nums sm:text-5xl">{h.time}</p>
+        <p className="text-right text-sm text-quiet sm:text-base">You: {h.you}</p>
       </div>
-      <Reveal className="mt-8">
-        <svg viewBox="0 0 1200 270" className="w-full" aria-hidden="true">
-          <path d="M60 250 600 60 1140 250" fill="none" stroke="#fff" strokeWidth="3" vectorEffect="non-scaling-stroke" />
-          <path d="M150 250 600 92 1050 250" fill="none" stroke="#fff" strokeOpacity=".25" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-          <g className="transition-[fill] duration-500" fill={dark ? "var(--color-orange)" : "#33456a"}>
-            <path d="M560 160h36v36h-36zM604 160h36v36h-36zM560 204h36v36h-36zM604 204h36v36h-36z" />
-          </g>
-          <g className="transition-transform duration-300 ease-out" style={{ transform: `translate(${x}px, ${y}px)` }}>
-            <circle r="26" fill={dark ? "#fff" : "var(--color-orange)"} className="transition-[fill] duration-500" />
-            <circle r="23" cx="11" cy="-7" fill="var(--color-navy)" className="transition-opacity duration-500" opacity={dark ? 1 : 0} />
-          </g>
-        </svg>
-        <label htmlFor="hour" className="mt-3 block text-sm text-mist">Drag to change the time of day</label>
-        <input id="hour" type="range" min={0} max={23} value={hour} onChange={(e) => setHour(+e.target.value)} aria-valuetext={`${time}. You are ${you}. The AI Sales Assistant is ready to respond.`} className="range" />
-      </Reveal>
+      <svg viewBox="0 0 600 265" className="min-h-0 w-full flex-1">
+        <path d="M100 250V198L300 65 500 198V250z" fill="var(--color-navy)" />
+        <path d="M60 232 300 72 540 232" fill="none" stroke="var(--color-orange)" strokeWidth="5" />
+        <path d="M264 150h32v32h-32zM304 150h32v32h-32zM264 190h32v32h-32zM304 190h32v32h-32z" fill={dark ? "var(--color-orange)" : "#3a4c6e"} className="transition-[fill] duration-700" />
+        <g style={{ transform: `translate(${h.x}px, ${h.y}px)`, transition: "transform 1s cubic-bezier(.4,0,.2,1)" }}>
+          <circle r="24" fill={dark ? "var(--color-navy)" : "var(--color-orange)"} stroke="#fff" strokeWidth="5" className="transition-[fill] duration-700" />
+          <circle r="16" cx="8" cy="-6" fill="#fff" className="transition-opacity duration-700" opacity={dark ? 1 : 0} />
+        </g>
+      </svg>
+      <p className="mt-3 rounded-md bg-navy px-3 py-2.5 text-center text-sm font-semibold text-white sm:text-base">AI Sales Assistant: ready to respond</p>
     </div>
   );
 }
 
-/* 02: phrases in the homeowner's words become project details. */
+/* Phrases in the homeowner's words become project details. */
 const details = [
   { said: "leaking around the chimney", label: "Issue", value: "Leak at chimney" },
   { said: "asphalt shingles", label: "Material", value: "Asphalt shingle" },
   { said: "about fifteen years old", label: "Roof age", value: "About 15 years" },
-  { said: "before the weekend", label: "Timing", value: "Before the weekend" },
+  { said: "before the weekend", label: "Timing", value: "Before weekend" },
 ];
 const between = ["Hi, our roof is ", ". It's ", ", ", ". Could someone take a look ", "?"];
 
-function Understand() {
-  const { ref, step, pick } = useSteps(details.length, 900);
-  const [focus, setFocus] = useState<number | null>(null);
-  const got = (i: number) => i < step;
-
+function Understand({ beat }: { beat: number }) {
   return (
-    <div className="mt-24 grid gap-10 lg:mt-36 lg:grid-cols-12 lg:items-center">
-      <div ref={ref} className="order-2 lg:order-1 lg:col-span-7">
-        <Reveal className="bg-white text-ink">
-          <p className="p-6 font-display text-[1.35rem] leading-relaxed font-semibold text-navy sm:p-9 sm:text-[1.7rem]">
-            {details.map((d, i) => (
-              <span key={d.label}>
-                {between[i]}
-                <span
-                  onMouseEnter={() => { pick(details.length); setFocus(i); }}
-                  onMouseLeave={() => setFocus(null)}
-                  className={`bg-no-repeat transition-[background-size] duration-700 ease-out ${focus !== null && focus !== i ? "opacity-40" : ""}`}
-                  style={{ backgroundImage: "linear-gradient(#f9d5bf,#f9d5bf)", backgroundPosition: "0 85%", backgroundSize: got(i) ? "100% 55%" : "0% 55%" }}
-                >
-                  {d.said}
-                </span>
-              </span>
-            ))}
-            {between.at(-1)}
-          </p>
-          <dl className="grid grid-cols-2 border-t border-line sm:grid-cols-4">
-            {details.map((d, i) => (
-              <div
-                key={d.label}
-                onMouseEnter={() => { pick(details.length); setFocus(i); }}
-                onMouseLeave={() => setFocus(null)}
-                className={`border-line p-5 transition-colors not-first:border-l max-sm:[&:nth-child(3)]:border-l-0 max-sm:nth-[n+3]:border-t ${focus === i ? "bg-orange" : ""}`}
-              >
-                <dt className={`text-sm ${focus === i ? "text-navy" : "text-quiet"}`}>{d.label}</dt>
-                <dd className={`mt-1 font-semibold text-navy transition duration-500 ${got(i) ? "" : "translate-y-1 opacity-0"}`}>{d.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </Reveal>
-        <p className="mt-3 text-sm text-mist">Example inquiry</p>
-      </div>
-      <Copy n="02" title="Understand Customer Needs" className="order-1 lg:order-2 lg:col-span-4 lg:col-start-9">Have conversations, answer initial questions, and gather important details about roofing projects.</Copy>
-    </div>
-  );
-}
-
-/* 03: choose what the homeowner says; the conversation still finds a next step. */
-const replies = [
-  { says: "Can someone take a look?", ai: "Yes. What day works best for an inspection?", next: "Choosing an inspection day" },
-  { says: "I'm not sure it's the roof.", ai: "An inspection would help answer that. Would you like to set one up?", next: "Offering an inspection" },
-  { says: "I need to think about it.", ai: "Of course. When would be a good time to follow up?", next: "Agreeing on a follow-up" },
-];
-
-function KeepMoving() {
-  const [i, setI] = useState(0);
-  const r = replies[i];
-  return (
-    <div className="mt-24 grid gap-10 border-t border-white/20 pt-14 lg:mt-36 lg:grid-cols-12 lg:pt-20">
-      <Copy n="03" title="Keep the Conversation Moving" className="lg:col-span-5">Help potential customers take the next step instead of letting inquiries go cold.</Copy>
-      <Reveal delay={0.1} className="lg:col-span-6 lg:col-start-7">
-        <p id="reply-hint" className="text-sm text-mist">Pick what the homeowner says</p>
-        <div role="group" aria-labelledby="reply-hint" className="mt-3 border-t border-white/20">
-          {replies.map((o, n) => (
-            <button
-              key={o.says}
-              type="button"
-              aria-pressed={n === i}
-              onClick={() => setI(n)}
-              className={`flex w-full items-center gap-4 border-b border-white/20 py-4 text-left font-display text-lg font-bold transition-[color,padding] duration-300 hover:pl-2 sm:text-xl ${n === i ? "text-white" : "text-mist"}`}
+    <div className="flex h-full flex-col justify-between gap-4">
+      <p className="font-display text-base leading-relaxed font-semibold min-[23rem]:text-lg text-navy sm:text-2xl sm:leading-relaxed">
+        {details.map((d, i) => (
+          <span key={d.label}>
+            {between[i]}
+            <span
+              className="bg-no-repeat transition-[background-size] duration-700 ease-out"
+              style={{ backgroundImage: "linear-gradient(#f9d5bf,#f9d5bf)", backgroundPosition: "0 85%", backgroundSize: beat > i ? "100% 55%" : "0% 55%" }}
             >
-              <span className={`h-0.5 bg-orange transition-[width] duration-300 ${n === i ? "w-8" : "w-0"}`} />
-              &ldquo;{o.says}&rdquo;
-            </button>
-          ))}
-        </div>
-        <div aria-live="polite" className="mt-7 min-h-40">
-          <AnimatePresence mode="wait" initial={false}>
-            <m.div key={i} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={{ duration: 0.4 }}>
-              <p className="rounded-xl rounded-bl-sm bg-orange px-5 py-4 text-lg font-semibold text-navy">
-                <span className="sr-only">AI Sales Assistant: </span>
-                {r.ai}
-              </p>
-              <p className="mt-4 text-mist">
-                Next step: <span className="font-semibold text-white">{r.next}</span>
-              </p>
-            </m.div>
-          </AnimatePresence>
-        </div>
-      </Reveal>
+              {d.said}
+            </span>
+          </span>
+        ))}
+        {between.at(-1)}
+      </p>
+      <div className="grid grid-cols-2 gap-x-6 sm:gap-x-10">
+        {details.map((d, i) => (
+          <div key={d.label} className="border-t border-line py-2 sm:py-2.5">
+            <p className="text-sm text-quiet">{d.label}</p>
+            <p className={`text-[0.95rem] font-semibold text-navy sm:text-base ${show(beat > i)}`}>{d.value}</p>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
 
-/* 04: touchpoints climb the slope toward the ridge. */
+/* A hesitant homeowner still leaves with a next step. */
+function NextStep({ beat }: { beat: number }) {
+  return (
+    <div className="flex h-full flex-col justify-center gap-2.5 text-sm min-[23rem]:gap-3 min-[23rem]:text-base sm:gap-4 sm:text-lg">
+      <p className="max-w-[88%] self-end rounded-xl rounded-br-sm bg-line px-3.5 py-2.5 sm:px-4 sm:py-3">I need to think about it.</p>
+      <p className={`max-w-[88%] self-start rounded-xl rounded-bl-sm bg-navy px-3.5 py-2.5 sm:px-4 sm:py-3 text-white ${show(beat >= 1)}`}>Of course. When would be a good time to follow up?</p>
+      <p className={`max-w-[88%] self-end rounded-xl rounded-br-sm bg-line px-3.5 py-2.5 sm:px-4 sm:py-3 ${show(beat >= 2)}`}>Thursday afternoon works.</p>
+      <p className={`mt-2 border-l-4 border-orange py-1 pl-4 ${show(beat >= 3)}`}>
+        <span className="block text-sm text-quiet">Next step</span>
+        <span className="font-display text-xl font-bold text-navy sm:text-2xl">Follow-up agreed</span>
+      </p>
+    </div>
+  );
+}
+
+/* Touchpoints climb the slope toward the ridge. */
 const climb = ["Conversation", "Follow-up", "Homeowner engaged", "Opportunity moving"];
 
-function FollowUp() {
-  const ref = useRef<HTMLDivElement>(null);
-  const seen = useInView(ref, { once: true, amount: 0.4 });
+function FollowUp({ beat }: { beat: number }) {
+  const at = Math.min(beat, climb.length - 1);
+  const x = (i: number) => 6 + i * 28;
+  const y = (i: number) => 78 - i * 19;
   return (
-    <div className="mt-20 border-t border-white/20 pt-14 lg:mt-28 lg:pt-20">
-      <div className="relative">
-        <Copy n="04" title="Support Your Follow-Up Process" className="lg:w-5/12">Work alongside automated follow-ups to keep homeowners engaged and opportunities moving.</Copy>
-        <div ref={ref} className="relative mt-10 h-80 sm:h-72 lg:-mt-32 lg:h-[23rem]">
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden="true">
-            <path d="M0 90 100 12" stroke="#fff" strokeOpacity=".25" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-          </svg>
-          <m.div
-            aria-hidden="true"
-            className="absolute inset-0"
-            initial={{ clipPath: "inset(0 100% 0 0)" }}
-            animate={seen ? { clipPath: "inset(0 0% 0 0)" } : {}}
-            transition={{ duration: 1.8, ease: "easeInOut" }}
-          >
-            <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="size-full">
-              <path d="M0 90 100 12" stroke="var(--color-orange)" strokeWidth="4" vectorEffect="non-scaling-stroke" />
-            </svg>
-          </m.div>
-          <ol>
-            {climb.map((c, i) => {
-              const px = [3, 32, 61, 90][i];
-              return (
-                <m.li
-                  data-reveal
-                  key={c}
-                  className="absolute"
-                  style={{ left: `${px}%`, top: `${90 - px * 0.78}%` }}
-                  initial={{ opacity: 0 }}
-                  animate={seen ? { opacity: 1 } : {}}
-                  transition={{ delay: 0.15 + i * 0.5, duration: 0.4 }}
-                >
-                  <span className="absolute -top-2 -left-2 size-4 rotate-45 border-2 border-navy bg-white" />
-                  <span className={`absolute w-24 font-display text-sm leading-tight font-bold sm:w-40 sm:text-lg ${i === 3 ? "right-0 bottom-4 text-right" : "top-5 -left-1"}`}>{c}</span>
-                </m.li>
-              );
-            })}
-          </ol>
+    <div className="relative h-full">
+      {["#c9cdd4", "var(--color-orange)"].map((stroke, n) => (
+        <svg key={stroke} viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full" style={n ? { clipPath: `inset(0 ${100 - x(at)}% 0 0)`, transition: "clip-path 900ms ease-out" } : undefined}>
+          <path d={`M${x(0)} ${y(0)} ${x(3)} ${y(3)}`} stroke={stroke} strokeWidth="5" vectorEffect="non-scaling-stroke" />
+        </svg>
+      ))}
+      {climb.map((c, i) => (
+        <div key={c} className="absolute" style={{ left: `${x(i)}%`, top: `${y(i)}%` }}>
+          <span className={`absolute -top-3 -left-3 size-6 rotate-45 border-4 border-white transition-colors delay-300 duration-500 ${beat >= i ? "bg-orange" : "bg-[#c9cdd4]"}`} />
+          <p className={`absolute w-24 font-display text-sm leading-tight font-bold transition-colors delay-300 duration-500 sm:w-32 sm:text-lg sm:leading-tight ${i > 1 ? "right-0 bottom-5 text-right" : "top-5 -left-3"} ${beat >= i ? "text-navy" : "text-quiet"}`}>{c}</p>
         </div>
-      </div>
+      ))}
     </div>
   );
 }
