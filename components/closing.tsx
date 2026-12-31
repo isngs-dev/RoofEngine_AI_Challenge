@@ -1,21 +1,17 @@
 import { FORM_HREF } from "@/lib/site";
-import { AssistantPanel } from "./assistant-panel";
 import { LogosWhite } from "./logo";
 import { Reveal } from "./motion";
 
 export function Closing() {
   return (
-    <section aria-labelledby="closing-title" className="relative overflow-hidden bg-navy pt-16 text-white lg:pt-24">
-      <Reveal className="wrap relative z-10 text-center">
+    <section aria-labelledby="closing-title" className="bg-navy py-20 text-white lg:py-28">
+      <Reveal className="wrap text-center">
         <h2 id="closing-title" className="mx-auto max-w-[16ch] text-[clamp(2.2rem,1.3rem+3.4vw,4.1rem)]">Your Next Sales Team Member Could Be AI.</h2>
         <p className="mx-auto mt-6 max-w-lg text-lg text-mist">Stop wondering whether AI can handle your roofing inquiries. Experience it yourself.</p>
         <a href={FORM_HREF} className="btn mt-9 w-full sm:w-auto sm:px-9 sm:text-lg">
           Take the 30-Second Challenge <span aria-hidden="true">→</span>
         </a>
       </Reveal>
-      <div className="mt-14 px-2 pb-10 sm:px-9 lg:mt-16 lg:pb-14">
-        <AssistantPanel />
-      </div>
     </section>
   );
 }

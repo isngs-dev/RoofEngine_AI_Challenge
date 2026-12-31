@@ -80,15 +80,14 @@ export function useLoop<T extends HTMLElement>(beats: number, everyMs: number) {
   const visible = useInView(ref, { amount: 0.25 });
   const reduced = useReducedMotion();
   const [tick, setTick] = useState(0);
-  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    if (!visible || reduced || paused) return;
+    if (!visible || reduced) return;
     const t = setTimeout(() => setTick((tick + 1) % beats), everyMs);
     return () => clearTimeout(t);
-  }, [visible, reduced, paused, tick, beats, everyMs]);
+  }, [visible, reduced, tick, beats, everyMs]);
 
-  return { ref, tick, jump: setTick, paused, toggle: () => setPaused(!paused), still: !!reduced && visible };
+  return { ref, tick, jump: setTick, still: !!reduced && visible };
 }
 
 export function PauseButton({ paused, onClick, className = "" }: { paused: boolean; onClick: () => void; className?: string }) {

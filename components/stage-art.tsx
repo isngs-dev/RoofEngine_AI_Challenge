@@ -1,14 +1,10 @@
 import { Check } from "lucide-react";
 import { GableWave } from "./gable-wave";
 
-/** Six miniature product screens, one per workflow stage. Decorative: the copy sits beside them. */
-export function StageArt({ stage }: { stage: number }) {
-  return <div aria-hidden="true" className="h-full text-[0.7rem] leading-tight text-navy">{art[stage]}</div>;
-}
-
 const bar = (w: string, c = "bg-line") => <span className={`block h-1.5 ${c}`} style={{ width: w }} />;
 
-const art = [
+/** Six miniature product screens, one per Growth System stage. Decorative: the copy sits beside them. */
+export const art = [
   // Advertising: a search with a sponsored result
   <div key="ads" className="flex h-full flex-col gap-2.5 p-3">
     <div className="truncate rounded-full border border-mist px-2.5 py-1.5">roof repair near me</div>
