@@ -8,7 +8,6 @@ import { LogoTile } from "./logo";
 
 const links = [
   { href: "#the-challenge", label: "The Challenge" },
-  { href: "#what-it-does", label: "What It Does" },
   { href: "#growth-system", label: "The Growth System" },
 ];
 

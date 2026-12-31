@@ -18,7 +18,7 @@ export function Workflow() {
   const { ref, step, pick } = useSteps(stages.length - 1, 2600);
 
   return (
-    <section id="growth-system" aria-labelledby="workflow-title" className="bg-white py-20 lg:py-28">
+    <section id="growth-system" aria-labelledby="workflow-title" className="bg-warm py-20 lg:py-28">
       <div className="wrap">
         <div className="lg:grid lg:grid-cols-[1.25fr_1fr] lg:items-end lg:gap-16">
           <Reveal>

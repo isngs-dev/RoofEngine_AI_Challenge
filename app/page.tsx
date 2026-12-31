@@ -8,7 +8,6 @@ import { site } from "@/lib/site";
 
 // Still server-rendered for SEO; the JavaScript is split out of the first load.
 const Challenge = dynamic(() => import("@/components/challenge").then((c) => c.Challenge));
-const Capabilities = dynamic(() => import("@/components/capabilities").then((c) => c.Capabilities));
 const Workflow = dynamic(() => import("@/components/workflow").then((c) => c.Workflow));
 
 export const metadata: Metadata = {
@@ -32,7 +31,6 @@ export default function Home() {
       <main id="main">
         <Hero />
         <Challenge />
-        <Capabilities />
         <Workflow />
         <Experience />
         <Closing />

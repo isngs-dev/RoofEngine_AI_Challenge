@@ -3,7 +3,7 @@ import { Reveal } from "./motion";
 
 export function Experience() {
   return (
-    <section id="start-challenge" aria-labelledby="experience-title" className="bg-warm py-20 lg:py-28">
+    <section id="start-challenge" aria-labelledby="experience-title" className="bg-white py-20 lg:py-28">
       <div className="wrap grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <Reveal className="lg:sticky lg:top-32 lg:self-start">
           <h2 id="experience-title" className="title text-navy">Ready to Experience Your AI Sales Assistant?</h2>

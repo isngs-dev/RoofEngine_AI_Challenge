@@ -74,22 +74,6 @@ export function useSteps(last: number, everyMs: number) {
   return { ref, seen, step: reduced && !taken && seen ? last : step, pick };
 }
 
-/** Counts 0..beats-1 over and over while the element is on screen. `still` means reduced motion: show the finished state. */
-export function useLoop<T extends HTMLElement>(beats: number, everyMs: number) {
-  const ref = useRef<T>(null);
-  const visible = useInView(ref, { amount: 0.25 });
-  const reduced = useReducedMotion();
-  const [tick, setTick] = useState(0);
-
-  useEffect(() => {
-    if (!visible || reduced) return;
-    const t = setTimeout(() => setTick((tick + 1) % beats), everyMs);
-    return () => clearTimeout(t);
-  }, [visible, reduced, tick, beats, everyMs]);
-
-  return { ref, tick, jump: setTick, still: !!reduced && visible };
-}
-
 export function PauseButton({ paused, onClick, className = "" }: { paused: boolean; onClick: () => void; className?: string }) {
   const Icon = paused ? Play : Pause;
   return (
