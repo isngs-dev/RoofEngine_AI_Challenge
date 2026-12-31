@@ -1,7 +1,6 @@
 "use client";
 
-import { Check } from "lucide-react";
-import { Mark } from "./logo";
+import { BotMessageSquare, Check } from "lucide-react";
 import { useSteps } from "./motion";
 
 const messages = [
@@ -27,7 +26,9 @@ export function AssistantPanel() {
     <figure ref={ref} className="mx-auto max-w-5xl text-left">
       <div className="mx-3 overflow-hidden rounded-lg bg-white text-ink sm:mx-8">
         <div className="flex items-center gap-3 border-b border-line px-5 py-4 sm:px-7">
-          <Mark className="h-7 w-auto text-navy" />
+          <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl bg-navy text-white">
+            <BotMessageSquare size={22} />
+          </span>
           <div className="flex-1 sm:flex sm:items-center sm:justify-between">
             <p className="font-display text-lg leading-snug font-bold text-navy">AI Sales Assistant</p>
             <p className="text-sm text-quiet">New homeowner inquiry</p>

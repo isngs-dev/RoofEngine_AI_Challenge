@@ -31,7 +31,7 @@ export function Capabilities() {
   const { Scene } = items[active];
 
   return (
-    <section id="what-it-does" aria-labelledby="capabilities-title" className="pitch relative bg-navy pt-20 pb-16 text-white lg:pt-28 lg:pb-20">
+    <section id="what-it-does" aria-labelledby="capabilities-title" className="bg-navy py-16 text-white lg:py-20">
       <div className="wrap">
         <Reveal className="grid gap-5 lg:grid-cols-[1.15fr_1fr] lg:items-end lg:gap-16">
           <h2 id="capabilities-title" className="text-[clamp(1.75rem,1.2rem+1.7vw,2.5rem)]">Now Imagine This Happening With Every Homeowner Who Contacts Your Business.</h2>

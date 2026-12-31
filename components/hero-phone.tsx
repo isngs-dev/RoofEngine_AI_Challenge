@@ -1,11 +1,10 @@
 "use client";
 
 import { m } from "framer-motion";
-import { Phone, PhoneOff, RotateCcw } from "lucide-react";
+import { BotMessageSquare, Phone, PhoneOff, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { FORM_HREF } from "@/lib/site";
 import { GableWave } from "./gable-wave";
-import { Mark } from "./logo";
 
 const LENGTH = 30;
 const script = [
@@ -55,7 +54,9 @@ export function HeroPhone() {
         {phase === "incoming" && (
           <>
             <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
-              <Mark className="h-14 w-auto text-navy" />
+              <span aria-hidden="true" className="grid size-16 place-items-center rounded-2xl bg-navy text-white">
+                <BotMessageSquare size={36} strokeWidth={1.75} />
+              </span>
               <p className="mt-5 font-display text-2xl font-bold tracking-tight text-navy">AI Sales Assistant</p>
               <p className="mt-1 text-sm text-quiet">Incoming call</p>
               <GableWave bars={26} className="mt-6 h-16 w-full text-navy" lit={13} />
@@ -74,7 +75,9 @@ export function HeroPhone() {
         {live && (
           <>
             <div className="flex items-center gap-3 border-b border-line px-6 pt-4 pb-3">
-              <Mark className="h-6 w-auto text-navy" />
+              <span aria-hidden="true" className="grid size-8 place-items-center rounded-lg bg-navy text-white">
+                <BotMessageSquare size={18} />
+              </span>
               <p className="text-sm font-semibold text-navy">AI Sales Assistant</p>
             </div>
             <div role="log" aria-label="Example conversation" className="flex flex-1 flex-col justify-end gap-2.5 overflow-hidden mask-t-from-88% px-4 py-3">

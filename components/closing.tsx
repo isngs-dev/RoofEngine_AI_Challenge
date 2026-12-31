@@ -5,7 +5,7 @@ import { Reveal } from "./motion";
 
 export function Closing() {
   return (
-    <section aria-labelledby="closing-title" className="pitch relative overflow-hidden bg-navy pt-28 text-white lg:pt-44">
+    <section aria-labelledby="closing-title" className="relative overflow-hidden bg-navy pt-16 text-white lg:pt-24">
       <Reveal className="wrap relative z-10 text-center">
         <h2 id="closing-title" className="mx-auto max-w-[16ch] text-[clamp(2.2rem,1.3rem+3.4vw,4.1rem)]">Your Next Sales Team Member Could Be AI.</h2>
         <p className="mx-auto mt-6 max-w-lg text-lg text-mist">Stop wondering whether AI can handle your roofing inquiries. Experience it yourself.</p>

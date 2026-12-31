@@ -121,8 +121,6 @@ main > section + section { content-visibility: auto; contain-intrinsic-size: aut
   .field:focus { outline: none; border-color: var(--color-navy); box-shadow: 0 0 0 3px rgb(232 117 53 / 0.45); }
   .field[aria-invalid="true"] { border-color: var(--color-error); box-shadow: 0 0 0 1px var(--color-error); }
 
-  /* Section edges cut like a roof pitch */
-  .pitch { --rise: clamp(1.5rem, 5vw, 5rem); clip-path: polygon(0 var(--rise), 68% 0, 100% calc(var(--rise) * 0.47), 100% 100%, 0 100%); margin-top: calc(var(--rise) * -1); }
 
   .wave-bar { transform-box: view-box; transform-origin: center; animation: wave 1.5s ease-in-out infinite alternate; }
   .wave-bar.from-base { transform-origin: bottom; animation-name: wave-low; }

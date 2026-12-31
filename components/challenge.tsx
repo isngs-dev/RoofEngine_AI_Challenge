@@ -18,7 +18,7 @@ export function Challenge() {
   const { title, text, Scene } = stages[step];
 
   return (
-    <section id="the-challenge" aria-labelledby="challenge-title" className="bg-warm pt-20 pb-28 lg:pt-28 lg:pb-44">
+    <section id="the-challenge" aria-labelledby="challenge-title" className="bg-warm py-20 lg:py-28">
       <div className="wrap">
         <div className="grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
           <Reveal>
