@@ -1,6 +1,7 @@
 "use client";
 
 import { m } from "framer-motion";
+import { useRef } from "react";
 import { Reveal, useLoop } from "./motion";
 
 const items = [
@@ -12,12 +13,17 @@ const items = [
 const BEATS = 5; // Each scene plays in five beats, then the next one starts.
 const BEAT_MS = 1200;
 
-/** Four benefits, one screen that plays them in turn. Loops by itself while visible; there is nothing to operate. */
+/** Four benefits, one screen that plays them in turn. Loops by itself while visible; clicking a benefit plays it, then the loop carries on. */
 export function Capabilities() {
-  const { ref, tick, still } = useLoop<HTMLDivElement>(items.length * BEATS, BEAT_MS);
+  const stage = useRef<HTMLDivElement>(null);
+  const { ref, tick, jump, still } = useLoop<HTMLDivElement>(items.length * BEATS, BEAT_MS);
   const active = Math.floor(tick / BEATS);
   const beat = still ? BEATS - 1 : tick % BEATS;
   const { Scene } = items[active];
+  const play = (i: number) => {
+    jump(i * BEATS);
+    stage.current?.scrollIntoView({ block: "nearest" }); // On phones the screen may have scrolled out of view
+  };
 
   return (
     <section id="what-it-does" aria-labelledby="capabilities-title" className="bg-navy py-16 text-white lg:py-20">
@@ -33,21 +39,26 @@ export function Capabilities() {
         <div ref={ref} className="mt-9 grid gap-8 lg:mt-10 lg:grid-cols-[1fr_1.25fr] lg:items-stretch lg:gap-14">
           <ol className="flex flex-col justify-between gap-5 max-lg:order-2">
             {items.map((item, i) => (
-              <li key={item.title} className="relative pl-5">
+              <li key={item.title} className="group relative pl-5">
                 <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3px] bg-white/15">
                   <span
                     className="block size-full origin-top bg-orange"
                     style={{ transform: `scaleY(${i === active ? (beat + 1) / BEATS : 0})`, transition: i === active ? `transform ${BEAT_MS}ms linear` : "transform 300ms" }}
                   />
                 </span>
-                <h3 className={`text-lg transition-colors duration-500 sm:text-xl ${i === active ? "text-white" : "text-mist"}`}>{item.title}</h3>
-                <p className={`mt-1 text-[0.95rem] leading-normal transition-colors duration-500 ${i === active ? "text-white" : "text-mist"}`}>{item.text}</p>
+                <h3 className={`text-lg transition-colors duration-500 sm:text-xl ${i === active ? "text-white" : "text-mist group-hover:text-white"}`}>
+                  {/* The button's hit area covers the whole step */}
+                  <button type="button" onClick={() => play(i)} aria-current={i === active ? "step" : undefined} className="text-left after:absolute after:inset-0">
+                    {item.title}
+                  </button>
+                </h3>
+                <p className={`mt-1 text-[0.95rem] leading-normal transition-colors duration-500 ${i === active ? "text-white" : "text-mist group-hover:text-white"}`}>{item.text}</p>
               </li>
             ))}
           </ol>
 
           {/* Illustration only: the list says the same in words */}
-          <div aria-hidden="true" className="relative h-[21rem] overflow-hidden rounded-lg bg-white text-ink lg:h-auto lg:min-h-[22rem]">
+          <div ref={stage} aria-hidden="true" className="relative h-[21rem] scroll-my-4 overflow-hidden rounded-lg bg-white text-ink lg:h-auto lg:min-h-[22rem]">
             <m.div key={active} className="absolute inset-0 p-5 sm:p-8" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.45 }}>
               <Scene beat={beat} />
             </m.div>
