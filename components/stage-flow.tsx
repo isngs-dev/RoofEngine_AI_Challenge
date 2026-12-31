@@ -16,14 +16,14 @@ export function StageFlow({ stages, drop, everyMs, height }: { stages: Stage[]; 
   const { ref, step, pick } = useSteps(stages.length - 1, everyMs);
 
   return (
-    <div ref={ref} className="relative mx-auto mt-14 max-w-[58rem] lg:mt-16">
+    <div ref={ref} className="relative mt-12 lg:-mx-6">
       <Roofline step={step} drop={drop} height={height} />
-      <ol className="relative lg:grid lg:grid-cols-[repeat(var(--count),minmax(0,1fr))] lg:gap-8" style={{ "--count": stages.length, "--card": `${height}rem` } as React.CSSProperties}>
+      <ol className="relative lg:grid lg:grid-cols-[repeat(var(--count),minmax(0,1fr))]" style={{ "--count": stages.length, "--card": `${height}rem` } as React.CSSProperties}>
         {stages.map((s, i) => {
           const on = i <= step;
           const ridge = i === RIDGE;
           return (
-            <li key={s.title} className="relative pb-10 pl-9 last:pb-0 sm:pl-14 lg:mt-(--drop) lg:p-0" style={{ "--drop": `${drop[i]}rem` } as React.CSSProperties}>
+            <li key={s.title} className="relative pb-10 pl-9 last:pb-0 sm:pl-14 lg:mt-(--drop) lg:px-6 lg:py-0" style={{ "--drop": `${drop[i]}rem` } as React.CSSProperties}>
               {/* Phone and tablet: vertical connector */}
               {i < stages.length - 1 && (
                 <span aria-hidden="true" className="absolute top-3 bottom-[-0.75rem] left-[0.6875rem] w-0.5 bg-line lg:hidden">
@@ -72,7 +72,7 @@ function Roofline({ step, drop, height }: { step: number; drop: number[]; height
     <div aria-hidden="true" className="absolute inset-0 hidden lg:block">
       {/* The house these stages build */}
       <div
-        className="absolute -inset-x-8 top-0 -bottom-10 bg-warm"
+        className="absolute -inset-x-2 top-0 -bottom-10 bg-white"
         style={{ clipPath: `polygon(0 ${pts[0].y + 3.2}rem, ${ridge.x}% ${ridge.y - 2}rem, 100% ${pts[pts.length - 1].y + 3}rem, 100% 100%, 0 100%)` }}
       />
       <div className="absolute inset-x-0 top-0 h-96">

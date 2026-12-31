@@ -13,21 +13,21 @@ const stages = [
 
 export function Challenge() {
   return (
-    <section id="the-challenge" aria-labelledby="challenge-title" className="overflow-hidden bg-white py-20 lg:py-28">
+    <section id="the-challenge" aria-labelledby="challenge-title" className="overflow-hidden border-t border-line bg-warm py-16 lg:py-20">
       <div className="wrap">
-        <div className="grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+        <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr] lg:items-end lg:gap-16">
           <Reveal>
             <h2 id="challenge-title" className="title text-navy">
               Think AI Can Handle Your Next Customer Conversation? <span className="mt-2 block text-muted">Let&apos;s put it to the test!</span>
             </h2>
           </Reveal>
-          <Reveal delay={0.08} className="max-w-xl space-y-4 lg:pt-1">
+          <Reveal delay={0.08} className="max-w-xl space-y-3">
             <p className="font-display text-lg font-semibold text-ink">Submit your inquiry, and our AI Sales Assistant will call you immediately.</p>
             <p className="text-quiet">Tell it about your roofing needs, ask questions, and experience how it responds, understands your requirements, and keeps the conversation moving.</p>
           </Reveal>
         </div>
 
-        <StageFlow stages={stages} drop={[11, 5.5, 0, 5.5]} everyMs={750} height={13} />
+        <StageFlow stages={stages} drop={[9, 4.5, 0, 4.5]} everyMs={750} height={14} />
 
         <p className="mt-10 text-sm text-quiet lg:mt-16">This is an illustration. Your real call starts only after you submit the form.</p>
         <div className="mt-6 flex flex-col gap-6 border-t border-mist pt-6 lg:flex-row lg:items-center lg:justify-between lg:gap-16">

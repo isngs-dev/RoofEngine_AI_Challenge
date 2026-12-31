@@ -18,21 +18,21 @@ export function Workflow() {
   const { ref, step, pick } = useSteps(stages.length - 1, 2600);
 
   return (
-    <section id="growth-system" aria-labelledby="workflow-title" className="bg-warm py-20 lg:py-28">
+    <section id="growth-system" aria-labelledby="workflow-title" className="bg-navy py-16 text-white lg:py-20">
       <div className="wrap">
-        <div className="lg:grid lg:grid-cols-[1.25fr_1fr] lg:items-end lg:gap-16">
+        <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr] lg:items-end lg:gap-16">
           <Reveal>
-            <h2 id="workflow-title" className="title text-navy">More Than an AI Assistant. Your Complete Roofing Growth System.</h2>
+            <h2 id="workflow-title" className="title">More Than an AI Assistant. Your Complete Roofing Growth System.</h2>
           </Reveal>
-          <Reveal delay={0.08} className="mt-6 max-w-lg space-y-3 lg:mt-0">
-            <p className="font-display text-lg font-semibold text-ink">Your AI Sales Assistant is just one part of iSN&apos;s Roof Engine.</p>
-            <p className="text-quiet">iSN&apos;s Roof Engine brings the essential elements of your roofing marketing and sales process together.</p>
+          <Reveal delay={0.08} className="max-w-xl space-y-3">
+            <p className="font-display text-lg font-semibold">Your AI Sales Assistant is just one part of iSN&apos;s Roof Engine.</p>
+            <p className="text-mist">iSN&apos;s Roof Engine brings the essential elements of your roofing marketing and sales process together.</p>
           </Reveal>
         </div>
 
-        <div ref={ref} className="mt-12 lg:mt-16">
+        <div ref={ref} className="mt-12">
           <Tape step={step} pick={pick} />
-          <div className="grid overflow-hidden rounded-b-md border border-t-0 border-line bg-white lg:grid-cols-[1fr_1.5fr]">
+          <div className="grid overflow-hidden rounded-b-md bg-white lg:grid-cols-[1fr_1.5fr]">
             {/* All six stay in the page, stacked, so the panel never changes height and search engines see every stage */}
             <div className="grid p-6 sm:p-10">
               {stages.map((s, i) => (
@@ -43,7 +43,7 @@ export function Workflow() {
                 </div>
               ))}
             </div>
-            <div className="relative min-h-[21rem] overflow-hidden bg-navy sm:min-h-[23rem]" aria-hidden="true">
+            <div className="relative min-h-[21rem] overflow-hidden bg-navy-2 sm:min-h-[23rem]" aria-hidden="true">
               <AnimatePresence mode="wait" initial={false}>
                 <m.div
                   key={step}
@@ -60,8 +60,8 @@ export function Workflow() {
           </div>
         </div>
 
-        <Reveal className="mt-14 border-t-2 border-navy pt-6 lg:mt-20 lg:ml-auto lg:w-7/12">
-          <p className="font-display text-xl leading-snug font-bold text-navy sm:text-2xl">Everything works together to help your roofing business move from generating inquiries to creating more inspection opportunities.</p>
+        <Reveal className="mt-10 border-l-[3px] border-orange pl-5">
+          <p className="max-w-4xl font-display text-xl leading-snug font-bold sm:text-2xl">Everything works together to help your roofing business move from generating inquiries to creating more inspection opportunities.</p>
         </Reveal>
       </div>
     </section>
@@ -71,7 +71,7 @@ export function Workflow() {
 /** A roofer's tape measure, pulled out one stage at a time. */
 function Tape({ step, pick }: { step: number; pick: (i: number) => void }) {
   return (
-    <div className="relative overflow-hidden rounded-t-md border border-line bg-white">
+    <div className="relative overflow-hidden rounded-t-md border-b border-line bg-white">
       <m.div className="absolute inset-0 origin-left bg-orange" initial={false} animate={{ scaleX: (step + 1) / stages.length }} transition={{ duration: 0.8 }} />
       <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-2.5 bg-[repeating-linear-gradient(90deg,var(--color-navy)_0_1px,transparent_1px_calc(100%/60))]" />
       <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-5 bg-[repeating-linear-gradient(90deg,var(--color-navy)_0_1px,transparent_1px_calc(100%/12))]" />
