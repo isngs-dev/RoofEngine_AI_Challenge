@@ -5,7 +5,7 @@ import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { useSteps } from "./motion";
 
-type Stage = { title: string; text: string; art: ReactNode; label: string };
+type Stage = { title: string; text: string; art: ReactNode };
 const RIDGE = 2; // The third card is the dark one at the top of the roof
 
 /**
@@ -16,9 +16,9 @@ export function StageFlow({ stages, drop, everyMs, height }: { stages: Stage[]; 
   const { ref, step, pick } = useSteps(stages.length - 1, everyMs);
 
   return (
-    <div ref={ref} className="relative mt-14 lg:mt-16">
+    <div ref={ref} className="relative mx-auto mt-14 max-w-[58rem] lg:mt-16">
       <Roofline step={step} drop={drop} height={height} />
-      <ol className="relative lg:grid lg:grid-cols-[repeat(var(--count),minmax(0,1fr))] lg:gap-4 xl:gap-6" style={{ "--count": stages.length, "--card": `${height}rem` } as React.CSSProperties}>
+      <ol className="relative lg:grid lg:grid-cols-[repeat(var(--count),minmax(0,1fr))] lg:gap-8" style={{ "--count": stages.length, "--card": `${height}rem` } as React.CSSProperties}>
         {stages.map((s, i) => {
           const on = i <= step;
           const ridge = i === RIDGE;
@@ -49,7 +49,7 @@ export function StageFlow({ stages, drop, everyMs, height }: { stages: Stage[]; 
                   />
                 </div>
                 <div className="lg:mt-5">
-                  <p className="font-display text-sm font-bold text-quiet">0{i + 1} · {s.label}</p>
+                  <p className="font-display text-sm font-bold text-quiet">0{i + 1}</p>
                   <h3 className="mt-1 text-xl leading-tight text-navy lg:text-[1.05rem] xl:text-[1.15rem]">{s.title}</h3>
                   <p className="mt-2 max-w-sm text-quiet lg:text-[0.9rem] lg:leading-relaxed">{s.text}</p>
                 </div>
@@ -72,7 +72,7 @@ function Roofline({ step, drop, height }: { step: number; drop: number[]; height
     <div aria-hidden="true" className="absolute inset-0 hidden lg:block">
       {/* The house these stages build */}
       <div
-        className="absolute -inset-x-8 top-0 -bottom-10 bg-white"
+        className="absolute -inset-x-8 top-0 -bottom-10 bg-warm"
         style={{ clipPath: `polygon(0 ${pts[0].y + 3.2}rem, ${ridge.x}% ${ridge.y - 2}rem, 100% ${pts[pts.length - 1].y + 3}rem, 100% 100%, 0 100%)` }}
       />
       <div className="absolute inset-x-0 top-0 h-96">
