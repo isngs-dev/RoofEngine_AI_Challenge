@@ -25,11 +25,7 @@ export function AssistantPanel() {
 
   return (
     <figure ref={ref} className="mx-auto max-w-5xl text-left">
-      {/* Roofline over the panel, echoing the hero */}
-      <svg viewBox="0 0 100 10" preserveAspectRatio="none" className="-mb-px h-10 w-full sm:h-16 lg:h-20" aria-hidden="true">
-        <path d="M0 9.600 50 .6 100 9.600" fill="none" stroke="var(--color-orange)" strokeWidth="3" vectorEffect="non-scaling-stroke" />
-      </svg>
-      <div className="mx-3 overflow-hidden rounded-b-lg bg-white text-ink sm:mx-8">
+      <div className="mx-3 overflow-hidden rounded-lg bg-white text-ink sm:mx-8">
         <div className="flex items-center gap-3 border-b border-line px-5 py-4 sm:px-7">
           <Mark className="h-7 w-auto text-navy" />
           <div className="flex-1 sm:flex sm:items-center sm:justify-between">

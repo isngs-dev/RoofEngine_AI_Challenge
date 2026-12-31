@@ -26,7 +26,7 @@ export function Footer() {
       {/* The bottom padding keeps this text clear of the floating chat button (54px tall, 28px from the edge). */}
       <div className="wrap flex flex-col gap-7 items-start lg:flex-row lg:items-center lg:justify-between">
         <LogosWhite />
-        <p className="max-w-xl font-display font-semibold lg:text-right">Roof Engine AI – Helping Roofing Businesses Turn More Inquiries Into Opportunities.</p>
+        <p className="font-display font-semibold lg:whitespace-nowrap">iSN&apos;s Roof Engine – Helping Roofing Businesses Turn More Inquiries Into Opportunities.</p>
       </div>
     </footer>
   );
