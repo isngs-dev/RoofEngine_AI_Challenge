@@ -27,7 +27,7 @@ export function Challenge() {
           </Reveal>
         </div>
 
-        <StageFlow stages={stages} drop={[7, 3.5, 0, 3.5]} everyMs={1200} height={14} house="bg-white" />
+        <StageFlow stages={stages} drop={[7, 3.5, 0, 3.5]} everyMs={1200} height={14} />
 
         <p className="mt-10 text-sm text-quiet lg:mt-16">This is an illustration. Your real call starts only after you submit the form.</p>
         <div className="mt-6 flex flex-col gap-6 border-t border-mist pt-6 lg:flex-row lg:items-center lg:justify-between lg:gap-16">
