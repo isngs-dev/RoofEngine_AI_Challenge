@@ -1,5 +1,5 @@
 import { FORM_HREF } from "@/lib/site";
-import { GableWave } from "./gable-wave";
+import { AssistantPanel } from "./assistant-panel";
 import { LogosWhite } from "./logo";
 import { Reveal } from "./motion";
 
@@ -13,7 +13,9 @@ export function Closing() {
           Take the 30-Second Challenge <span aria-hidden="true">→</span>
         </a>
       </Reveal>
-      <GableWave bars={96} base eave={0.08} className="mt-12 h-40 w-full text-orange sm:h-56 lg:mt-6 lg:h-72" />
+      <div className="mt-14 px-2 pb-10 sm:px-9 lg:mt-16 lg:pb-14">
+        <AssistantPanel />
+      </div>
     </section>
   );
 }

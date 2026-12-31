@@ -40,8 +40,8 @@ export function HeroPhone() {
   const aiSpeaking = lines.at(-1)?.ai;
 
   return (
-    <div className="relative w-[17.5rem] rounded-[2.6rem] bg-[#0a1324] p-2 shadow-[0_40px_70px_-30px_rgb(0_0_0/0.75),0_0_0_1px_rgb(255_255_255/0.14)] sm:w-[18.5rem]">
-      <div className="flex h-[34rem] flex-col overflow-hidden rounded-[2.1rem] bg-white">
+    <div className="hero-phone relative w-[17.5rem] rounded-[2.6rem] bg-[#0a1324] p-2 shadow-[0_40px_70px_-30px_rgb(0_0_0/0.75),0_0_0_1px_rgb(255_255_255/0.14)] sm:w-[18.5rem]">
+      <div className="hero-screen flex max-lg:h-[34rem] flex-col overflow-hidden rounded-[2.1rem] bg-white">
         <div className="flex items-center justify-between px-6 pt-4 text-xs font-semibold text-navy">
           <span>Interactive preview</span>
           <span className="tabular-nums" aria-hidden="true">
@@ -58,7 +58,7 @@ export function HeroPhone() {
               <Mark className="h-14 w-auto text-navy" />
               <p className="mt-5 font-display text-2xl font-bold tracking-tight text-navy">AI Sales Assistant</p>
               <p className="mt-1 text-sm text-quiet">Incoming call</p>
-              <GableWave bars={26} className="mt-7 h-20 w-full text-navy" lit={13} />
+              <GableWave bars={26} className="mt-6 h-16 w-full text-navy" lit={13} />
             </div>
             <div className="flex justify-between px-10 pb-7">
               <CallButton label="Decline" tone="dark" onClick={() => setPhase("ended")}>
@@ -73,11 +73,11 @@ export function HeroPhone() {
 
         {live && (
           <>
-            <div className="flex items-center gap-3 px-6 pt-4">
+            <div className="flex items-center gap-3 border-b border-line px-6 pt-4 pb-3">
               <Mark className="h-6 w-auto text-navy" />
               <p className="text-sm font-semibold text-navy">AI Sales Assistant</p>
             </div>
-            <div role="log" aria-label="Example conversation" className="flex flex-1 flex-col justify-end gap-2.5 overflow-hidden px-4 py-3">
+            <div role="log" aria-label="Example conversation" className="flex flex-1 flex-col justify-end gap-2.5 overflow-hidden mask-t-from-88% px-4 py-3">
               {lines.map((l) => (
                 <m.p
                   key={l.at}

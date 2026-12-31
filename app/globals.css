@@ -56,6 +56,27 @@ main > section + section { content-visibility: auto; contain-intrinsic-size: aut
 @layer components {
   .wrap { margin-inline: auto; width: 100%; max-width: 80rem; padding-inline: 1.25rem; }
   @media (width >= 40rem) { .wrap { padding-inline: 2.25rem; } }
+  @media (width >= 76rem) { .wrap { padding-inline: 4rem; } }
+
+  /* Highlighter behind the key words in the headline */
+  .hero-mark { display: inline-block; line-height: 1.12; margin-bottom: 0.14em; padding: 0 0.18em 0.06em; margin-left: -0.04em; border-radius: 0.12em; background: var(--color-orange); white-space: nowrap; }
+
+  /* The hero visual follows the window height, so the whole phone fits on a laptop screen. */
+  @media (width >= 64rem) {
+    .hero-house { padding-block: 7rem 2.5rem; }
+    .hero-phone { zoom: 0.92; }
+    .hero-screen { height: 32rem; }
+  }
+  @media (width >= 64rem) and (height < 50rem) {
+    .hero-house { padding-block: 5.5rem 1.75rem; }
+    .hero-phone { zoom: 0.86; }
+    .hero-screen { height: 30rem; }
+  }
+  @media (width >= 64rem) and (height < 40rem) {
+    .hero-house { padding-block: 4.75rem 1.25rem; }
+    .hero-phone { zoom: 0.82; }
+    .hero-screen { height: 27rem; }
+  }
 
   .title { font-size: clamp(1.85rem, 1.25rem + 2.1vw, 3rem); }
 
